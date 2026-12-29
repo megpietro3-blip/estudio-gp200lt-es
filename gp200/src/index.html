@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="conexoes" content="https://estudio-timbres.cantinho-rp.workers.dev https://generativelanguage.googleapis.com"><title>Estudio GP-200 (no oficial)</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/app.css"><script src="/cores.js"></script></head>
+<body><div id="view"><div id="stage">
+<header>
+  <div class="logo"><svg viewBox="0 0 48 34"><rect x="1.5" y="1.5" width="45" height="31" rx="5"/><circle cx="12" cy="11" r="4"/><circle cx="24" cy="11" r="4"/><circle cx="36" cy="11" r="4"/><path d="M8 25h8M20 25h8M32 25h8"/></svg><div><b>ESTUDIO GP-200</b><span>editor no oficial para la GP-200</span></div></div>
+  <button id="conn" class="conn">Conectar</button>
+  <div class="hb"><button id="b-ir">IR</button><button id="b-nam">NAM</button><button id="b-snap">SnapTone</button><button id="b-ia" class="ia" title="Describe un sonido y la IA arma el preset">IA</button><button id="b-efx" class="ia" title="Crea tus propios efectos">Efectos</button></div>
+  <div class="hb drum"><span>BATERÍA</span><button id="d-play" title="Tocar / parar">▶</button><select id="d-pat" title="Ritmo"></select><input id="d-bpm" type="number" min="40" max="250" title="BPM"><span class="u">BPM</span><input id="d-vol" type="range" min="0" max="100" title="Volumen de la batería"><output id="d-volv">0</output><button id="b-loop" title="Grabar y tocar loops con el looper de la pedalera">Looper</button></div>
+  <div class="hb"><span>TAMAÑO</span><select id="zoom"><option value="0">Ajustar</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.2">120%</option></select></div>
+  <div class="hb"><button id="b-glob" title="Entrada, salida, USB, MIDI, pulsadores y EQ global">Ajustes</button><button id="b-fw" title="Crear o verificar un firmware">Firmware</button><button id="b-bak" title="Copia de seguridad">Backup</button><button id="b-cor" title="Colores del programa" aria-label="Colores del programa" aria-haspopup="true"><i></i></button><button id="b-cfg" title="Ayuda y opciones">?</button></div>
+</header>
+<section id="panel">
+  <div id="art"></div>
+  <aside id="models"><select id="mtype" title="Tipo de efecto de este bloque"></select><input id="msearch" placeholder="Buscar"><div id="mlist"></div></aside>
+  <div id="patch">
+    <div class="pname"><b id="pno">--</b><input id="pnm" maxlength="16" title="Nombre del preset" spellcheck="false"><button id="pprev" title="Preset anterior">◀</button><button id="pnext" title="Preset siguiente">▶</button></div>
+    <div class="card"><label>Volumen<input id="pvol" type="range" min="0" max="100"><output id="pvolv"></output></label><label>Pan<input id="ppan" type="range" min="-100" max="100"><output id="ppanv"></output></label><label>Tempo<input id="ptempo" type="number" min="40" max="250"><span class="u">BPM</span></label><label>Estilo<select id="pstyle" title="Categoría del preset"></select></label></div>
+    <div class="card set"><div class="hd">Ajustes del preset<button id="b-set" title="Expresión, acceso rápido y FX loop">⚙</button></div><div id="psum"></div></div>
+  </div>
+</section>
+<section id="ab" class="hidden"><div id="ab-no" class="hidden"></div><div id="ab-yes"><button id="ab-on">Activar A/B</button><button id="ab-help" title="Cómo funciona">?</button><span id="ab-tip">Divide la cadena en dos caminos paralelos.</span>
+  <div id="ab-ctl"><span id="ab-mv"><b id="ab-bk"></b><button id="ab-l" title="Mover a la izquierda">◀</button><button data-g="0" title="Antes de la división">Antes</button><button data-g="1">A</button><button data-g="2">B</button><button data-g="3" title="Después de la unión">Después</button><button id="ab-r" title="Mover a la derecha">▶</button></span>
+  <label title="Doble clic: mitad">Mezcla<input id="ab-blend" type="range" min="0" max="100"><output id="ab-blend-v"></output></label><label>Pan A<input id="ab-panA" type="range" min="-100" max="100"><output id="ab-panA-v"></output></label><label>Pan B<input id="ab-panB" type="range" min="-100" max="100"><output id="ab-panB-v"></output></label><button id="ab-inv" title="Invierte la polaridad del camino B">Invertir B</button><label title="Derecha retrasa A, izquierda retrasa B">Retraso<input id="ab-align" type="range" min="-32" max="32"><output id="ab-align-v"></output></label></div><button id="ab-w" class="hidden"></button></div></section>
+<section id="chain"></section>
+<section id="cenas" class="hidden"></section>
+<section id="list">
+  <h3>Presets <span id="dirty"></span></h3><input id="psearch" placeholder="Buscar">
+  <div class="tools"><button id="t-save" title="Guardar en la pedalera">Guardar</button><button id="t-as" title="Guardar en otro slot">Guardar en…</button><button id="t-in" title="Abrir archivo .prst">Abrir</button><button id="t-out" title="Guardar en archivo .prst">Exportar</button></div>
+  <div class="tools"><button id="h-des" title="Deshace el último cambio (Ctrl+Z). Vale para efecto, knob, encendido/apagado, orden y A/B">↶ Deshacer</button><button id="h-ref" title="Rehace lo que se deshizo (Ctrl+Y)">↷ Rehacer</button><button id="h-gra" title="Descarta los cambios y deja el preset como está guardado en la pedalera">Como estaba</button></div>
+  <div class="tools"><button id="t-undo" title="Vuelve a lo que estaba guardado antes de la última vez">Deshacer guardado</button><button id="t-names" title="Volver a leer los nombres">Releer</button></div>
+  <div class="tools"><button id="t-vol" title="Deja los presets con el mismo volumen">Volumen igual</button><button id="t-cop" title="Arma un sonido parecido al de una grabación">Copiar sonido</button></div>
+  <div class="tools"><button id="t-pac" title="Un archivo con el preset y sus NAM, IR y escenas">Preset completo</button><button id="t-show" title="Toca la base de la canción y cambia de preset y escena en el momento marcado">Modo show</button></div>
+  <div id="plist"></div>
+  <div id="info"><h4>Información</h4><label>Autor<input id="iauthor" maxlength="16" spellcheck="false"></label><label>Nota<textarea id="inote" maxlength="40" rows="2" spellcheck="false"></textarea></label></div>
+</section>
+<div id="status"><span id="stxt">Desconectada</span></div><div id="dsp" class="hidden" title="Estimación. El valor real aparece en la pantalla de la pedalera"><span id="dspt"></span><i><b></b></i></div>
+</div></div>
+<div id="pop" class="hidden"></div><div id="ov" class="hidden"></div><div id="toast" role="status"></div>
+<!--DATA--><script src="/gp200usb.js"></script><script src="/painel.js"></script><script src="/nam_engine.js"></script><script src="/dsp_fit.js"></script><script src="/nam_a2lite.js"></script><script src="/importers.js"></script><script src="/motores.js"></script><script src="/timbre.js"></script><script src="/volume.js"></script><script src="/efeito.js"></script><script src="/instala.js"></script><script src="/iatela.js"></script><script src="/efeitotela.js"></script><script src="/escuta.js"></script><script src="/somtela.js"></script><script src="/pacote.js"></script><script src="/show.js"></script><script src="/abertura.js"></script><script src="/voltar.js"></script><script src="/looper.js"></script><script src="/guard.js"></script><script src="/desenhos.js"></script><script src="/motor3d.js"></script><script src="/equip3d.js"></script><script src="/palco.js"></script><script src="/cenas.js"></script><script src="/nam_cal.js"></script><script src="/montafw.js"></script><script src="/atualiza.js"></script><script src="/core.js"></script><script src="/app.js"></script></body></html>
