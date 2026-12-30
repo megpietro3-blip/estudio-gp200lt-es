@@ -48,7 +48,7 @@ const ehAida=j=>!!(j&&j.model_data&&typeof j.model_data==='object'&&j.state_dict
 function hlxResumo(j){ const t=j.data.tone, blocos=[]; for(const d of ['dsp0','dsp1']){ const x=t[d]; if(!x||typeof x!=='object') continue; for(const k of Object.keys(x)) if(/^block\d+$/.test(k)&&x[k]&&typeof x[k]==='object'&&typeof x[k]['@model']==='string') blocos.push(x[k]['@model']); }
   const nm=j.data.meta&&typeof j.data.meta.name==='string'?j.data.meta.name:''; return {nome:nm.slice(0,40),blocos:blocos.slice(0,32),snaps:Object.keys(t).filter(k=>/^snapshot\d+$/.test(k)).length}; }
 /* modelo: 'lt' ou 'gp200'. unzip: async (bytes) -> {nome:bytes} (PACOTE.unzip). Devolve {tipo,rotulo,resumo,destino,blocos,avisos,erro,itens}.
-   destino: o que o programa ja sabe gravar (nam, ir, prst, pacote, efeito); null = so explica (fase 2). */
+   destino: o que o programa ja sabe gravar (nam, ir, prst, pacote, efeito, hlx = convertido pelo helix.js); null = so explica. */
 async function identifica(nome,u,o){ o=o||{}; nome=String(nome||''); const r=(tipo,rotulo,x)=>Object.assign({tipo,rotulo,nome,tamanho:u.length,resumo:'',destino:null,blocos:[],avisos:[],erro:null},x||{});
   if(!u||!u.length) return r('vazio','Arquivo vazio',{erro:'el archivo está vacío'});
   if(u.length>64e6) return r('grande','Arquivo grande demais',{erro:'el archivo pasa de 64 MB; nada de lo que usa la pedalera es tan grande'});
@@ -71,7 +71,7 @@ async function identifica(nome,u,o){ o=o||{}; nome=String(nome||''); const r=(ti
       if(o.namPick){ let msg=null; try{ o.namPick(dec.decode(u),nome); }catch(e){ msg=String(e&&e.message||e); } n.lite=!msg; if(msg) return r('nam','Captura NAM',{blocos:bl,nam:n,resumo:res,erro:msg}); }
       if(!n.lite) return r('nam','Captura NAM',{blocos:bl,nam:n,resumo:res,erro:n.sr&&n.sr!==48000?'esta captura fue hecha a '+n.sr+' Hz; la pedalera solo usa capturas de 48 kHz':'esta captura no es A2 Lite (la pedalera solo usa A2 Lite de 48 kHz). Busca su versión A2, que trae la Lite incluida'});
       return r('nam','Captura NAM A2 Lite',{destino:'nam',blocos:bl,nam:n,resumo:res,avisos:n.comCab?['Esta captura ya incluye la caja. Apaga el bloque CAB, o el sonido queda con dos cajas.']:[]}); }
-    if(ehHlx(j)){ const h=hlxResumo(j); return r('hlx','Preset de Helix (.hlx)',{hlx:h,resumo:(h.nome?'“'+h.nome+'” · ':'')+h.blocos.length+' blocos'+(h.snaps?' · '+h.snaps+' snapshots':''),avisos:['El programa lee la cadena del Helix y arma el preset más cercano con los bloques de la pedalera. El IR del Helix no viene en el archivo.']}); }
+    if(ehHlx(j)){ const h=hlxResumo(j); return r('hlx','Preset de Helix (.hlx)',{hlx:h,destino:h.blocos.length?'hlx':null,resumo:(h.nome?'“'+h.nome+'” · ':'')+h.blocos.length+' blocos'+(h.snaps?' · '+h.snaps+' snapshots':''),avisos:['El programa lee la cadena del Helix y arma el preset más cercano con los bloques de la pedalera.']}); }
     if(ehAida(j)){ const m=j.model_data; return r('aidax','Modelo AIDA-X',{resumo:[typeof m.model==='string'?m.model:'',m.hidden_size?m.hidden_size+' unidades':'',m.sample_rate?m.sample_rate+' Hz':''].filter(Boolean).join(' · '),blocos:['amp','drive'],avisos:['Un modelo AIDA-X no funciona en la GP-200. Se puede buscar el mismo equipo como NAM en TONE3000, o recrear el sonido con una captura o con un efecto propio.']}); }
     return r('json','Arquivo JSON',{erro:'no reconocí este JSON: no es NAM, .vfx, Helix ni AIDA-X'}); }
   return r('desconhecido','Arquivo desconhecido',{erro:'no reconocí este archivo'+(/\.\w+$/.test(nome)?' ('+nome.split('.').pop()+')':'')+'. La pedalera usa .nam (A2 Lite), .wav (IR), .prst, preset completo (.zip), .fxlab y .vfx'}); }
@@ -123,7 +123,7 @@ function confere(item,ctx){ ctx=ctx||{}; const b=bloco(ctx.bloco)||bloco(item.bl
     if(slot===null&&!L.length) av.push('Lee los slots de la pedalera para elegir dónde grabar.');
     if(slot===null&&L.length) av.push('Los '+n+' slots están ocupados: elige cuál reemplazar.');
     return out({kind:k,slot,substitui:slot!==null&&L[slot]?L[slot]:null,onde:(k==='nam'?'NAM ':'IR ')+(slot!==null?slot+1:'?')}); }
-  if(item.destino==='prst'||item.destino==='pacote') return out({kind:item.destino,onde:'preset abierto (solo se graba cuando guardes)'});
+  if(item.destino==='prst'||item.destino==='pacote'||item.destino==='hlx') return out({kind:item.destino,onde:'preset abierto (solo se graba cuando guardes)'});
   if(item.destino==='efeito'){ if(ctx.modelo&&item.alvo&&item.alvo!==ctx.modelo) return out({erro:'este efecto fue hecho para la otra pedalera'}); return out({kind:'efeito',onde:'uno de los lugares de efecto propio'}); }
   return out({erro:'este tipo de archivo todavía no va directo a la pedalera'}); }
 
