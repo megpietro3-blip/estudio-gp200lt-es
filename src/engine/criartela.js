@@ -1,6 +1,6 @@
 /* criartela.js - janela "Criar/Importar": escolher o bloco, pedir o som (nome, descrição, arquivo ou link), conferir e colocar na pedaleira. Igual nos dois programas.
    x: {dlg,ask,tell,esc,toast,pick,ls,modelo:'lt'|'gp200',cat,ligada(),cadeia(),slots(kind),lerLista(kind),KIND,usa(kind,slot,familia),abrePrst(file),cofre,
-       efeito:{abrir(txt),instala(nome,bytes,motor)},timbre:{abrir(txt)},site(url),volta(),fetch} */
+       efeito:{abrir(txt),instala(nome,bytes,motor)},timbre:{abrir(txt)},esquema:{abrir({bloco})},site(url),volta(),fetch} */
 window.CRIARTELA=function(x){'use strict';
 const K=window.CRIAR, T=K.T3K, {esc}=x, FAMN=['PRE','WAH','DST','AMP','NR','CAB','EQ','MOD','DLY','RVB','VOL','NAM'];
 const M={passo:'bloco',bl:null,modo:'nome',txt:'',link:'',res:null,tom:null,mods:null,item:null,zip:null,slot:null,ocup:'',feito:null,ini:0};
@@ -28,9 +28,9 @@ let el=null, fecha=null; M.fim=false;
 const B=()=>K.bloco(M.bl), q=s=>el&&el.querySelector(s);
 const chips=()=>{ const c=x.cadeia&&x.cadeia(); if(!c||!c.length) return ''; const b=B(); return '<div class="cri-cad">'+c.map(k=>'<span class="'+(b&&b.f.includes(k.f)?'alvo':'')+'" title="'+esc(k.nome)+'">'+esc(FAMN[k.f]||'')+'</span>').join('<i>›</i>')+'</div>'+(b?'<p class="mut">El nuevo sonido entra en el bloque resaltado.</p>':''); };
 function passoBloco(){ return '<p>Elige el bloque que quieres llenar.</p>'+chips()+'<div class="cri-bl">'+K.BLOCOS.map(b=>'<button data-bl="'+b.id+'" class="'+(M.bl===b.id?'on':'')+'"><b>'+esc(b.nome)+'</b><span>'+esc(b.dica)+'</span></button>').join('')+'</div>'; }
-const ABAS=[['nome','Por nombre'],['descr','Describir'],['arq','Archivo'],['link','Enlace']];
+const ABAS=[['nome','Por nombre'],['descr','Describir'],['arq','Archivo'],['link','Enlace'],['esq','Foto del esquemático']];
 function passoPedir(){ const b=B(), s=sessao(), nam=b.rotas.includes('nam')||b.id==='cab';
-  let h='<div class="row"><button id="cvb">← '+esc(b.nome)+'</button></div>'+chips()+'<div class="abas" role="tablist">'+ABAS.map(([a,t])=>'<button role="tab" data-modo="'+a+'" aria-selected="'+(M.modo===a)+'" class="'+(M.modo===a?'on':'')+'">'+t+'</button>').join('')+'</div>';
+  let h='<div class="row"><button id="cvb">← '+esc(b.nome)+'</button></div>'+chips()+'<div class="abas" role="tablist">'+ABAS.filter(([a])=>a!=='esq'||(b.rotas.includes('vfx')&&x.esquema)).map(([a,t])=>'<button role="tab" data-modo="'+a+'" aria-selected="'+(M.modo===a)+'" class="'+(M.modo===a?'on':'')+'">'+t+'</button>').join('')+'</div>';
   if(M.modo==='nome'){
     if(nam){ h+='<p>Escribe el nombre del '+(b.id==='cab'?'IR o de la caja':'equipo')+'. Ej.: '+esc(b.id==='cab'?'“4x12 V30”':b.id==='amp'?'“Twin limpio”':'“Klon transparente”')+'.</p><div class="row"><input id="cbu" placeholder="Nombre o estilo" value="'+esc(M.txt)+'" maxlength="120">'+(s?'<button id="cbb" class="pri">Buscar en TONE3000</button>':'')+'<button id="cbs">Buscar en el sitio</button></div>';
       h+=s?'<p class="mut">Conectado a TONE3000. <button id="cbx">Cerrar sesión</button></p>':'<p class="mut">'+(podeEntrar()?'<button id="cbe">Entrar en TONE3000</button> para buscar y descargar aquí. ':'')+'Sin iniciar sesión, abre el sitio, descarga el archivo y arrástralo aquí.</p>'+zona();
@@ -41,6 +41,7 @@ function passoPedir(){ const b=B(), s=sessao(), nam=b.rotas.includes('nam')||b.i
       +(b.rotas.includes('vfx')?'<button id="cbi" class="pri">Crear efecto nuevo</button>':'')+(b.rotas.includes('preset')?'<button id="cbt"'+(b.rotas.includes('vfx')?'':' class="pri"')+'>Armar tono con la IA</button>':'')+'</div>'
       +(b.id==='cab'?'<p class="mut">Una caja necesita un archivo de IR. Busca por nombre o abre un .wav.</p>':'<p class="mut">'+(b.rotas.includes('vfx')?'<b>Efecto nuevo:</b> la IA construye un efecto propio, lo escuchas y lo pones en la pedalera. ':'')+(b.rotas.includes('preset')?'<b>Tono:</b> la IA arma el preset con los bloques que la pedalera ya tiene.':'')+'</p>'); }
   else if(M.modo==='arq') h+='<p>Elige o arrastra un archivo. El programa lee el contenido, explica qué es y dice dónde entra.</p>'+zona()+'<p class="mut">.nam (A2 Lite), .wav (IR), .prst, preset completo, .fxlab, .vfx, .hlx (Helix), .aidax (AIDA-X), .zip con varios.</p>';
+  else if(M.modo==='esq') h+='<p>¿Tienes el esquema de un pedal analógico tuyo? Envía la foto o el PDF. El programa lee el circuito, muestra lo que entendió para que lo revises y corrijas, y solo después crea el efecto con los valores de las piezas.</p><p class="mut">Comprobado para overdrive, distorsión y fuzz de op-amp y drive de dos transistores. Otros tipos se vuelven una aproximación que ajustas, o cancelas.</p><div class="row"><button id="cbq" class="pri">Abrir la foto del esquemático</button></div>';
   else h+='<p>Pega un enlace de tono de TONE3000.</p><div class="row"><input id="cbl" placeholder="https://www.tone3000.com/tones/…" value="'+esc(M.link)+'"><button id="cbk" class="pri">Abrir</button></div><p class="mut">De otros sitios, abre el enlace en el navegador, descarga el archivo y arrástralo en <b>Archivo</b>.</p>';
   return h; }
 const zona=()=>'<div class="cri-zona" id="cbz" tabindex="0" role="button">Arrastra el archivo aquí o <u>haz clic para elegir</u></div>';
@@ -88,14 +89,14 @@ async function baixaMod(m){ const a=await acesso(); if(!a) return entra(); const
 async function coloca(){ const i=M.item, p=plano(); if(!p.ok) return; const b=K.bloco(p.bloco), arq=new File([i.dados],i.nome);
   if(p.kind==='nam'||p.kind==='ir'){ const KD=x.KIND[p.kind], s=p.slot, ant=p.substitui; let velho=null;
     if(ant){ velho=x.cofre?await x.cofre.le(p.kind,s,ant):null; if(!await x.ask('Reemplazar '+KD.lab(s),'<p>“'+esc(ant)+'” será reemplazado. Otros presets que usan este slot también cambian.</p><p>'+(velho?'El programa guarda una copia: el botón <b>Deshacer</b> lo devuelve.':'El programa no tiene una copia. Para volver, hará falta el archivo original.')+'</p>','Reemplazar','bad')) return; }
-    const nm=await KD.put(s,arq); if(!nm) return reabre(); const fam=b?b.f[0]:p.kind==='ir'?5:3; await x.usa(p.kind,s,fam).catch(()=>{});
+    const nm=await KD.put(s,arq,undefined,{criadoPor:'importado',fonte:i.fonte||'',autor:i.autor||'',licenca:i.licenca||'',licencaTexto:i.licencaTexto||''}); if(!nm) return reabre(); const fam=b?b.f[0]:p.kind==='ir'?5:3; await x.usa(p.kind,s,fam).catch(()=>{});
     M.feito={k:p.kind,texto:'“'+esc(nm)+'” está en '+esc(KD.lab(s))+' y en el preset abierto, en el bloque '+esc(FAMN[p.kind==='ir'?5:fam])+'.',desfaz:{k:p.kind,s,nm,velho,ant}}; M.passo='feito'; return reabre(); }
   if(p.kind==='hlx'){ fecha(null); return x.abrePrst(new File([i.conv.prst],(i.conv.nome||'Helix').replace(/[^\w -]/g,'_')+'.prst')); }
   if(p.kind==='prst'||p.kind==='pacote'){ const f=p.kind==='pacote'&&!/\.zip$/i.test(arq.name)?new File([i.dados],arq.name+'.zip'):arq; fecha(null); return x.abrePrst(f); }
   if(p.kind==='efeito'){ let u=i.dados, mt=b&&b.motor||'livre'; if(u[0]!==0x46||u[1]!==0x58||u[2]!==0x4c){ const v=window.VFX.abre(new TextDecoder().decode(u),x.modelo==='lt'?'gp200lt':'gp200'); u=v.bytes; mt=({delay:'eco',reverb:'sala',drive:'pedal'})[v.bloco]||mt; }
     fecha(null); return x.efeito.instala(window.EFEITO.ler(u).nome,u,mt); } }
 async function desfaz(){ const d=M.feito&&M.feito.desfaz; if(!d) return; const KD=x.KIND[d.k];
-  if(d.velho){ const nm=await KD.put(d.s,new File([d.velho.dados],d.velho.arq||d.ant),d.ant); if(nm){ M.feito={texto:'“'+esc(d.ant)+'” volvió a '+esc(KD.lab(d.s))+'.'}; if(x.reload) await x.reload(d.k,d.s); } }
+  if(d.velho){ const nm=await KD.put(d.s,new File([d.velho.dados],d.velho.arq||d.ant),d.ant,{criadoPor:'programa',fonte:'copia guardada en esta computadora'}); if(nm){ M.feito={texto:'“'+esc(d.ant)+'” volvió a '+esc(KD.lab(d.s))+'.'}; if(x.reload) await x.reload(d.k,d.s); } }
   else if(!d.ant){ if(await x.ask('Deshacer','<p>“'+esc(d.nm)+'” será borrado de '+esc(KD.lab(d.s))+', que estaba vacío.</p>','Borrar','bad')&&await x.apaga(d.k,d.s)) M.feito={texto:esc(KD.lab(d.s))+' quedó vacío de nuevo.'}; }
   else{ await x.tell('Deshacer','<p>El programa no tiene una copia de “'+esc(d.ant)+'”. Para volver, importa el archivo original en el slot '+esc(KD.lab(d.s))+'.</p>'); } reabre(); }
 function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
@@ -114,6 +115,7 @@ function liga(){ const on=(s,f)=>{ const e=q(s); if(e) e.onclick=()=>vai(f); };
   on('#cbi',()=>{ const b=B(), t=(M.txt||'').trim(); if(!t) return x.toast('Escribe lo que quieres.',true); fecha(null); return x.efeito.abrir((M.modo==='nome'?'Recrea con nombre genérico el sonido de este pedal ('+b.nome+'): ':b.nome+': ')+t); });
   on('#cbt',()=>{ const t=(M.txt||'').trim(); if(!t) return x.toast('Escribe lo que quieres.',true); fecha(null); return x.timbre.abrir(t); });
   on('#cpm',()=>{ fecha(null); return x.timbre.abrir(''); });
+  on('#cbq',()=>{ fecha(null); return x.esquema.abrir({bloco:M.bl}); });
   on('#cbk',async()=>{ const id=T.linkTom(M.link); if(!id) return x.toast('Ese enlace no es de un tono de TONE3000. De otro sitio, descarga el archivo y arrástralo en Archivo.',true); const a=await acesso(); if(!a){ await abreSite('https://www.tone3000.com/tones/'+id); return x.toast('Descarga la captura A2 Lite en el sitio y arrástrala en Archivo.'); } const t=await ocupado('Leyendo el tono…',()=>T.detalhe(fx,a,id)); M.modo='nome'; M.res={lista:[t]}; await escolheTom(t); });
   const z=q('#cbz'); if(z){ const pega=()=>vai(async()=>{ const [f]=await x.pick(''); await abreArquivo(f); }); z.onclick=pega; z.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pega(); } };
     z.ondragover=e=>{ e.preventDefault(); z.classList.add('on'); }; z.ondragleave=()=>z.classList.remove('on'); z.ondrop=e=>{ e.preventDefault(); z.classList.remove('on'); const f=e.dataTransfer.files[0]; vai(()=>abreArquivo(f)); }; }
