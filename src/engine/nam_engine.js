@@ -204,7 +204,7 @@
       model = subs[subs.length - 1].model;   // the full-size model (largest max_value)
       path = 'SlimmableContainer[' + (subs.length - 1) + ' de ' + subs.length + ', max_value=' + subs[subs.length - 1].max_value + '] → ' + model.architecture;
     }
-    if (model.architecture !== 'WaveNet') throw new NamUnsupported('arquitetura "' + model.architecture + '" no compatible (solo WaveNet)');
+    if (model.architecture !== 'WaveNet') throw new NamUnsupported('arquitectura "' + model.architecture + '" no compatible (solo WaveNet)');
     const net = buildWaveNet(model, path);
     const sr = model.sample_rate || j.sample_rate || 48000;
     const la = net.arrays.map(a => a.layers.length + 'L×' + a.C + 'ch');
