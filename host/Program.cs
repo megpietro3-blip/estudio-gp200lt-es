@@ -1,7 +1,7 @@
 // Estudio LT e Estudio GP-200 (nao oficiais): o mesmo programa, compilado com ou sem GP200. Serve a tela embutida so em 127.0.0.1 e abre o Edge em janela de aplicativo.
 using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Reflection;
 using System.IO.Compression; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Text; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
-[assembly: AssemblyVersion("2.31.0.0")]
+[assembly: AssemblyVersion("2.32.0.0")]
 #if GP200
 [assembly: AssemblyTitle("Estudio GP-200 (no oficial)")] [assembly: AssemblyProduct("Estudio GP-200 ES")] [assembly: AssemblyDescription("Editor independiente para la GP-200")]
 #else
@@ -30,17 +30,17 @@ static class Program {
         Directory.CreateDirectory(data); LoadFiles(); UsePack(); valeton = force ?? FindValeton(); ScanArt();
         var rnd = new byte[24]; using (var g = RandomNumberGenerator.Create()) g.GetBytes(rnd); token = BitConverter.ToString(rnd).Replace("-", "");
         TcpListener l = null; foreach (int p in Ports) { try { l = new TcpListener(IPAddress.Loopback, p); l.ExclusiveAddressUse = true; l.Start(64); port = p; break; } catch (SocketException) { l = null; } }
-        if (l == null) { Say("Los puertos internos " + PortsTxt + " están en uso por otro programa. Reinicia la computadora e inténtalo de nuevo.", dry); return 3; }
+        if (l == null) { Say("Los puertos internos " + PortsTxt + " están en uso. Cierre las demás ventanas del Estudio y reintente. Si es necesario, reinicie Windows.", dry); return 3; }
         host = "127.0.0.1:" + port; File.WriteAllText(Path.Combine(data, "port.txt"), port.ToString());
         new Thread(() => { while (!quit) { try { var c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(_ => Serve(c)); } catch { if (!quit) Thread.Sleep(50); } } }) { IsBackground = true }.Start();
         ThreadPool.SetMinThreads(24, 24);
-        if (!noEdge && !OpenEdge()) { Say("No encontré Microsoft Edge ni Google Chrome. Se necesita uno de ellos para abrir la ventana.", dry); return 4; }
+        if (!noEdge && !OpenEdge()) { Say("Instale o actualice Edge o Chrome desde el sitio oficial y abra el Estudio de nuevo.", dry); return 4; }
         ui = new Form { ShowInTaskbar = false, FormBorderStyle = FormBorderStyle.None, Opacity = 0, Size = new System.Drawing.Size(1, 1), StartPosition = FormStartPosition.Manual, Location = new System.Drawing.Point(-3000, -3000) }; var hnd = ui.Handle;
         new Thread(() => { while (!quit) if (ev.WaitOne(500)) Front(); }) { IsBackground = true }.Start();
         long t0 = Environment.TickCount; lastLive = t0;
-        var t = new System.Windows.Forms.Timer { Interval = 500 }; t.Tick += (s, e) => { if (Volatile.Read(ref live) > 0) { lastLive = Environment.TickCount; return; } bool gone = noEdge || edge == null || edge.HasExited; long idle = unchecked((int)(Environment.TickCount - (int)Interlocked.Read(ref lastLive))); if (gone && idle > (everLive ? 4000 : 90000)) Application.ExitThread(); }; t.Start();
+        var t = new System.Windows.Forms.Timer { Interval = 500 }; t.Tick += (s, e) => { if (Volatile.Read(ref live) > 0) { lastLive = Environment.TickCount; return; } bool gone = noEdge || edge == null || edge.HasExited; long idle = unchecked((int)(Environment.TickCount - (int)Interlocked.Read(ref lastLive))); if (!everLive && !noEdge && idle > 90000) { t.Stop(); Say("La ventana no responde. Actualice Edge o Chrome y vuelva a abrir el Estudio. Si continúa, informe las versiones de Windows y del navegador.", dry); Application.ExitThread(); } else if (gone && idle > (everLive ? 4000 : 90000)) Application.ExitThread(); }; t.Start();
         Application.Run(); quit = true; l.Stop(); return 0;
-      } catch (Exception e) { Say("Error al iniciar: " + e.Message, dry); return 1; } finally { quit = true; mx.ReleaseMutex(); }
+      } catch (Exception e) { Say("Error al iniciar: " + e.Message + Environment.NewLine + (e is IOException || e is UnauthorizedAccessException ? "Compruebe el espacio y los permisos de escritura en " + data : "Abra Edge o Chrome, ciérrelo y vuelva a intentarlo. Si persiste, envíe este error a soporte."), dry); return 1; } finally { quit = true; mx.ReleaseMutex(); }
     }
   }
   static volatile bool everLive; static string[] args;
